@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arihant Paints Pro - Complete Shop Management</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary: #10b981;
+            --secondary-dark: #059669;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg); color: var(--text);
+            margin: 0; padding: 20px; padding-top: 120px;
+        }
+
+        /* Master Header */
+        .master-header {
+            position: fixed; top: 0; left: 0; right: 0;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white; padding: 16px 30px; display: flex;
+            justify-content: space-between; align-items: center;
+            box-shadow: var(--shadow-lg); z-index: 1000; flex-wrap: wrap; gap: 15px;
+        }
+
+        .shop-title { display: flex; flex-direction: column; }
+        .shop-title h1 {
+            font-size: 1.8rem; font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa, #34d399);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0;
+        }
+        .shop-title .subtitle { font-size: 0.85rem; color: #94a3b8; }
+
+        .header-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn {
+            padding: 10px 20px; border: none; border-radius: 12px; font-weight: 600; font-size: 0.95rem;
+            cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px;
+            background: white; color: var(--text);
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        .btn-success { background: var(--secondary); color: white; }
+        .btn-success:hover { background: var(--secondary-dark); transform: translateY(-2px); }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex; gap: 8px; margin-bottom: 25px; background: var(--surface); padding: 10px;
+            border-radius: 16px; box-shadow: var(--shadow); overflow-x: auto; white-space: nowrap;
+        }
+        .nav-tab {
+            padding: 12px 24px; border: none; border-radius: 12px; font-weight: 600; font-size: 1rem;
+            cursor: pointer; transition: all 0.2s; background: transparent; color: var(--text-light);
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+        .nav-tab:hover { background: var(--bg); color: var(--primary); }
+        .nav-tab.active { background: var(--primary); color: white; }
+
+        /* Tab Content */
+        .tab-pane { display: none; background: var(--surface); border-radius: 24px; padding: 30px; box-shadow: var(--shadow-lg); }
+        .tab-pane.active { display: block; }
+
+        /* Dashboard Cards */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 20px; border-radius: 20px; box-shadow: var(--shadow); }
+        .stat-card.green { background: linear-gradient(135deg, var(--secondary), var(--secondary-dark)); }
+        .stat-value { font-size: 2rem; font-weight: 700; margin: 10px 0 5px; }
+
+        /* Forms */
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 25px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group label { font-weight: 600; color: var(--text-light); font-size: 0.9rem; }
+        .form-control { padding: 12px 16px; border: 2px solid var(--border); border-radius: 12px; font-size: 1rem; transition: all 0.2s; font-family: inherit; }
+        .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+        textarea.form-control { resize: vertical; }
+
+        /* Color Calculator Grid */
+        .color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; margin: 25px 0; }
+        .color-card { background: var(--bg); padding: 20px; border-radius: 16px; border: 2px solid var(--border); transition: all 0.2s; }
+        .color-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+        .color-code { font-size: 1.4rem; font-weight: 700; color: var(--primary); margin-bottom: 10px; }
+        .color-rate { color: var(--text-light); font-size: 0.9rem; margin-bottom: 15px; }
+        .color-input { width: 100%; padding: 10px; border: 2px solid var(--border); border-radius: 10px; margin-bottom: 10px; }
+        .color-total { text-align: right; font-weight: 700; font-size: 1.2rem; color: var(--secondary); }
+        .grand-total { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 25px; border-radius: 20px; display: flex; justify-content: space-between; align-items: center; font-size: 2rem; font-weight: 700; margin-top: 20px; }
+
+        /* Tables */
+        .table-container { overflow-x: auto; border-radius: 16px; border: 2px solid var(--border); }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th { background: var(--bg); padding: 16px; text-align: left; font-weight: 600; color: var(--text-light); border-bottom: 2px solid var(--border); }
+        td { padding: 16px; border-bottom: 1px solid var(--border); }
+        tr:hover { background: var(--bg); }
+        .delete-btn { color: var(--danger); background: none; border: none; font-size: 1.2rem; cursor: pointer; padding: 5px 10px; border-radius: 8px; }
+        .delete-btn:hover { background: #fee2e2; }
+
+        /* Bulk Upload Section */
+        .bulk-section { background: var(--bg); padding: 20px; border-radius: 16px; margin-bottom: 25px; border: 2px dashed var(--primary); }
+        .bulk-section summary { font-weight: 600; color: var(--primary); cursor: pointer; font-size: 1.1rem; }
+
+        /* Search Bar */
+        .search-box { position: relative; margin-bottom: 20px; }
+        .search-box input { width: 100%; padding: 15px 20px 15px 50px; border: 2px solid var(--border); border-radius: 16px; font-size: 1rem; }
+        .search-box::before { content: '🔍'; position: absolute; left: 20px; top: 50%; transform: translateY(-50%); font-size: 1.2rem; }
+
+        /* Quick Actions */
+        .quick-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0; }
+
+        /* Invoice Preview */
+        .invoice-preview { background: var(--bg); padding: 20px; border-radius: 16px; margin-top: 20px; border: 2px solid var(--border); }
+
+        /* Toast Notifications */
+        .toast { position: fixed; bottom: 20px; right: 20px; background: var(--surface); padding: 15px 25px; border-radius: 12px; box-shadow: var(--shadow-lg); border-left: 4px solid var(--secondary); z-index: 2000; animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        
+        .sync-status { font-size: 0.75rem; color: #94a3b8; margin-top: 5px; }
+        .sync-status.synced { color: var(--secondary); }
+        .sync-status.syncing { color: var(--warning); }
+        .sync-status.error { color: var(--danger); }
+
+        @media (max-width: 768px) {
+            body { padding: 10px; padding-top: 180px; }
+            .master-header { padding: 15px; }
+            .grand-total { font-size: 1.5rem; flex-direction: column; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="master-header">
+        <div class="shop-title">
+            <h1>🎨 ARIHANT PAINTS</h1>
+            <span class="subtitle">Shop Management System v3.0 • Cloud Synced with Firebase</span>
+            <span class="sync-status" id="syncStatus">Initializing...</span>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-success" id="setupBtn" onclick="setupFirebase()" style="display:none;">
+                ⚙️ Setup Firebase
+            </button>
+            <button class="btn" id="backupBtn" onclick="downloadBackup()" style="display:none;">
+                📥 Download Backup
+            </button>
+            <input type="file" id="fileLoader" accept=".json" style="display: none;" onchange="importBackup(event)">
+            <button class="btn" id="importBtn" onclick="document.getElementById('fileLoader').click()" style="display:none;">
+                📂 Import Backup
+            </button>
+        </div>
+    </header>
+
+    <nav class="nav-tabs">
+        <button class="nav-tab active" onclick="switchTab(event, 'dashboard')">📊 Dashboard</button>
+        <button class="nav-tab" onclick="switchTab(event, 'calculator')">🧮 Color Calculator</button>
+        <button class="nav-tab" onclick="switchTab(event, 'stock')">📦 Sequence Sorter</button>
+        <button class="nav-tab" onclick="switchTab(event, 'painters')">👥 Painters</button>
+        <button class="nav-tab" onclick="switchTab(event, 'engineers')">👷 Engineers</button>
+    </nav>
+
+    <div id="dashboard" class="tab-pane active">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div>🎨 Total Painters</div>
+                <div class="stat-value" id="totalPainters">0</div>
+            </div>
+            <div class="stat-card green">
+                <div>👷 Total Engineers</div>
+                <div class="stat-value" id="totalEngineers">0</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+                <div>📦 Color Codes Available</div>
+                <div class="stat-value" id="totalStockItems">14</div>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <button class="btn btn-primary" onclick="switchTab(event, 'calculator')">🎨 New Color Mix</button>
+            <button class="btn btn-success" onclick="switchTab(event, 'painters')">👥 Add Painter</button>
+            <button class="btn btn-warning" onclick="switchTab(event, 'stock')">📦 Sort Stock</button>
+        </div>
+    </div>
+
+    <div id="calculator" class="tab-pane">
+        <h2>🎨 Professional Color Calculator</h2>
+        
+        <div class="quick-actions">
+            <button class="btn btn-primary" onclick="saveCurrentMix()">💾 Save Mix</button>
+            <button class="btn btn-success" onclick="loadSavedMix()">📂 Load Mix</button>
+            <button class="btn" onclick="resetCalculator()">🔄 Reset</button>
+        </div>
+
+        <div id="colorGrid" class="color-grid"></div>
+
+        <div class="grand-total">
+            <span>💰 Grand Total</span>
+            <span>₹ <span id="grandTotal">0.00</span></span>
+        </div>
+
+        <div class="invoice-preview" id="finalBill" style="display: none;">
+            <h3>📄 Invoice Preview</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Customer Name</label>
+                    <input type="text" id="customerName" class="form-control" placeholder="Enter customer name" oninput="updateFinalTotal()">
+                </div>
+                <div class="form-group">
+                    <label>Mobile Number</label>
+                    <input type="tel" id="customerMobile" class="form-control" placeholder="Enter mobile">
+                </div>
+                <div class="form-group">
+                    <label>Discount (%)</label>
+                    <input type="number" id="discountPercent" class="form-control" value="0" min="0" max="100" oninput="updateFinalTotal()">
+                </div>
+            </div>
+            <div id="billDetails"></div>
+        </div>
+    </div>
+
+    <div id="stock" class="tab-pane">
+        <h2>📦 Sequence Sorter</h2>
+        <p style="color: var(--text-light); margin-bottom: 20px;">Sort your data by a master sequence. Useful for organizing color codes, product codes, or any list.</p>
+        
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Master Sequence (one item per line)</label>
+                <textarea id="masterData" class="form-control" rows="6" placeholder="VL&#10;MA&#10;LB&#10;HB&#10;HG&#10;IY&#10;YO&#10;EY&#10;MY&#10;IR&#10;ER&#10;RO&#10;BL&#10;WH" oninput="updateSequenceInMemory()"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Data to Sort (one item per line)</label>
+                <textarea id="inputData" class="form-control" rows="6" placeholder="Paste your data here..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Sorted Output</label>
+                <textarea id="outputData" class="form-control" rows="6" placeholder="Results will appear here..." readonly></textarea>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <button class="btn btn-primary" onclick="sortBySequence()">🔄 Sort Now</button>
+        </div>
+    </div>
+
+    <div id="painters" class="tab-pane">
+        <h2>👥 Painters Directory</h2>
+        
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Location</label>
+                <input type="text" id="painterLoc" class="form-control" placeholder="e.g., NORTH, SOUTH">
+            </div>
+            <div class="form-group">
+                <label>Name</label>
+                <input type="text" id="painterName" class="form-control" placeholder="Painter name">
+            </div>
+            <div class="form-group">
+                <label>Mobile</label>
+                <input type="tel" id="painterMobile" class="form-control" placeholder="10-digit mobile">
+            </div>
+            <div class="form-group">
+                <label>Specialization</label>
+                <input type="text" id="painterSpecialization" class="form-control" placeholder="e.g., Interior, Exterior">
+            </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="addPainter()">➕ Add Painter</button>
+
+        <details class="bulk-section" style="margin-top: 25px;">
+            <summary>📋 Bulk Import Painters</summary>
+            <textarea id="bulkPainters" class="form-control" rows="6" placeholder="Paste: Location&#9;Name&#9;Mobile&#10;NORTH&#9;Rajesh&#9;9876543210&#10;SOUTH&#9;Priya&#9;9876543211" style="margin-top: 15px;"></textarea>
+            <button class="btn btn-primary" onclick="bulkImport('painters')" style="margin-top: 10px;">📤 Import</button>
+        </details>
+
+        <div class="search-box" style="margin-top: 25px;">
+            <input type="text" id="painterSearch" class="form-control" placeholder="Search painters..." oninput="filterPainters()">
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Location</th><th>#</th><th>Name</th><th>Mobile</th><th>Specialization</th><th>Date Added</th><th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="paintersTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="engineers" class="tab-pane">
+        <h2>👷 Engineers Directory</h2>
+        
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Location</label>
+                <input type="text" id="engineerLoc" class="form-control" placeholder="e.g., NORTH, SOUTH">
+            </div>
+            <div class="form-group">
+                <label>Name</label>
+                <input type="text" id="engineerName" class="form-control" placeholder="Engineer name">
+            </div>
+            <div class="form-group">
+                <label>Mobile</label>
+                <input type="tel" id="engineerMobile" class="form-control" placeholder="10-digit mobile">
+            </div>
+            <div class="form-group">
+                <label>Specialization</label>
+                <input type="text" id="engineerSpecialization" class="form-control" placeholder="e.g., Civil, Structural">
+            </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="addEngineer()">➕ Add Engineer</button>
+
+        <details class="bulk-section" style="margin-top: 25px;">
+            <summary>📋 Bulk Import Engineers</summary>
+            <textarea id="bulkEngineers" class="form-control" rows="6" placeholder="Paste: Location&#9;Name&#9;Mobile&#10;NORTH&#9;Amit&#9;9876543220&#10;SOUTH&#9;Deepak&#9;9876543221" style="margin-top: 15px;"></textarea>
+            <button class="btn btn-primary" onclick="bulkImport('engineers')" style="margin-top: 10px;">📤 Import</button>
+        </details>
+
+        <div class="search-box" style="margin-top: 25px;">
+            <input type="text" id="engineerSearch" class="form-control" placeholder="Search engineers..." oninput="filterEngineers()">
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Location</th><th>#</th><th>Name</th><th>Mobile</th><th>Specialization</th><th>Date Added</th><th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="engineersTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script type="module">
+        // ============================================
+        // FIREBASE CONFIGURATION & INITIALIZATION
+        // ============================================
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.2/firebase-app.js";
+        import { getFirestore, collection, doc, setDoc, getDoc, onSnapshot, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/10.7.2/firebase-firestore.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.2/firebase-auth.js";
+
+        let db = null;
+        let auth = null;
+        let firebaseReady = false;
+        let isInitialLoad = true;
+
+        // Data Structure
+        let shopData = {
+            painters: [],
+            engineers: [],
+            masterSequence: "",
+            savedMixes: []
+        };
+
+        // Price Data for Colors
+        const priceData = {
+            "VL": 0.531, "MA": 1.0915, "LB": 0.413, "HB": 0.6195,
+            "HG": 0.708, "IY": 0.59, "YO": 0.5015, "EY": 1.888,
+            "MY": 0.9735, "IR": 0.6195, "ER": 1.298, "RO": 0.649,
+            "BL": 0.354, "WH": 0.767
+        };
+
+        // Initialize Firebase
+        window.initFirebase = async function(firebaseConfig) {
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // Sign in anonymously
+                await signInAnonymously(auth);
+                
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        firebaseReady = true;
+                        setupRealtimeSync();
+                        document.getElementById('setupBtn').style.display = 'none';
+                        document.getElementById('backupBtn').style.display = 'inline-flex';
+                        document.getElementById('importBtn').style.display = 'inline-flex';
+                        updateSyncStatus('synced', 'Cloud synced');
+                    }
+                });
+            } catch (error) {
+                updateSyncStatus('error', 'Firebase error: ' + error.message);
+            }
+        };
+
+        // Setup real-time sync listener
+        function setupRealtimeSync() {
+            const docRef = doc(db, 'shopData', 'main');
+            
+            onSnapshot(docRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    shopData.painters = data.painters || [];
+                    shopData.engineers = data.engineers || [];
+                    shopData.masterSequence = data.masterSequence || "";
+                    shopData.savedMixes = data.savedMixes || [];
+                    
+                    if (!isInitialLoad) {
+                        renderPainters();
+                        renderEngineers();
+                        updateDashboard();
+                        document.getElementById('masterData').value = shopData.masterSequence;
+                    }
+                    isInitialLoad = false;
+                    updateSyncStatus('synced', 'Cloud synced');
+                }
+            }, (error) => {
+                updateSyncStatus('error', 'Sync error');
+            });
+        }
+
+        // Save data to Firebase
+        async function saveToFirebase() {
+            if (!firebaseReady) return;
+            
+            try {
+                updateSyncStatus('syncing', 'Syncing...');
+                const docRef = doc(db, 'shopData', 'main');
+                await setDoc(docRef, shopData, { merge: true });
+                updateSyncStatus('synced', 'Cloud synced');
+            } catch (error) {
+                updateSyncStatus('error', 'Save failed');
+            }
+        }
+
+        // Update sync status indicator
+        function updateSyncStatus(status, text) {
+            const elem = document.getElementById('syncStatus');
+            elem.textContent = text;
+            elem.className = 'sync-status ' + status;
+        }
+
+        // Setup Firebase UI (called if not configured)
+        window.setupFirebase = function() {
+            const config = prompt(`Please enter your Firebase configuration as JSON:
+
+You can get this from Firebase Console > Project Settings > Your Apps > Web App config.
+
+Example format:
+{"apiKey":"YOUR_API_KEY","authDomain":"your-project.firebaseapp.com","projectId":"your-project","storageBucket":"your-project.appspot.com","messagingSenderId":"123456789","appId":"1:123456789:web:abcdef123456"}
+
+Paste the entire config object here:`);
+            
+            if (config) {
+                try {
+                    const firebaseConfig = JSON.parse(config);
+                    window.initFirebase(firebaseConfig);
+                    localStorage.setItem('firebaseConfig', config);
+                } catch (e) {
+                    alert('Invalid JSON. Please check your config.');
+                }
+            }
+        };
+
+        // Check if Firebase is already configured
+        window.addEventListener('load', function() {
+            const savedConfig = localStorage.getItem('firebaseConfig');
+            if (savedConfig) {
+                try {
+                    const config = JSON.parse(savedConfig);
+                    window.initFirebase(config);
+                } catch (e) {
+                    document.getElementById('setupBtn').style.display = 'inline-flex';
+                }
+            } else {
+                document.getElementById('setupBtn').style.display = 'inline-flex';
+                updateSyncStatus('error', 'Firebase not configured');
+            }
+        });
+
+        // ============================================
+        // UI FUNCTIONS (UNCHANGED)
+        // ============================================
+
+        window.switchTab = function(event, tabId) {
+            document.querySelectorAll('.tab-pane').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        };
+
+        function initCalculator() {
+            const grid = document.getElementById('colorGrid');
+            grid.innerHTML = '';
+            for (let code in priceData) {
+                grid.innerHTML += `
+                    <div class="color-card">
+                        <div class="color-code">${code}</div>
+                        <div class="color-rate">₹${priceData[code]}/ml</div>
+                        <input type="number" id="qty-${code}" class="color-input" min="0" step="0.1" placeholder="Enter ml" oninput="calculateTotal()">
+                        <div class="color-total">₹ <span id="cost-${code}">0.00</span></div>
+                    </div>
+                `;
+            }
+        }
+
+        window.calculateTotal = function() {
+            let grandTotal = 0;
+            for (let code in priceData) {
+                const qty = parseFloat(document.getElementById(`qty-${code}`).value) || 0;
+                const cost = qty * priceData[code];
+                document.getElementById(`cost-${code}`).textContent = cost.toFixed(2);
+                grandTotal += cost;
+            }
+            document.getElementById('grandTotal').textContent = grandTotal.toFixed(2);
+            updateFinalTotal();
+        };
+
+        window.updateFinalTotal = function() {
+            const subtotal = parseFloat(document.getElementById('grandTotal').textContent) || 0;
+            const discount = parseFloat(document.getElementById('discountPercent').value) || 0;
+            const final = subtotal * (1 - discount/100);
+            
+            const billDiv = document.getElementById('finalBill');
+            const billDetails = document.getElementById('billDetails');
+            
+            if (subtotal > 0) {
+                billDiv.style.display = 'block';
+                const customerName = document.getElementById('customerName').value || 'Customer';
+                billDetails.innerHTML = `
+                    <p><strong>Customer:</strong> ${customerName}</p>
+                    <p><strong>Subtotal:</strong> ₹${subtotal.toFixed(2)}</p>
+                    <p><strong>Discount:</strong> ${discount}%</p>
+                    <p style="font-size:1.2em; color:var(--primary); margin-top:10px;"><strong>Final Amount:</strong> ₹${final.toFixed(2)}</p>
+                `;
+            } else {
+                billDiv.style.display = 'none';
+            }
+        };
+
+        window.resetCalculator = function() {
+            for (let code in priceData) {
+                document.getElementById(`qty-${code}`).value = '';
+                document.getElementById(`cost-${code}`).textContent = '0.00';
+            }
+            document.getElementById('grandTotal').textContent = '0.00';
+            document.getElementById('customerName').value = '';
+            document.getElementById('customerMobile').value = '';
+            document.getElementById('discountPercent').value = '0';
+            document.getElementById('finalBill').style.display = 'none';
+        };
+
+        window.saveCurrentMix = function() {
+            const mix = {};
+            for (let code in priceData) {
+                mix[code] = document.getElementById(`qty-${code}`).value || '0';
+            }
+            const mixName = prompt('Enter a name for this mix:');
+            if (mixName) {
+                shopData.savedMixes.push({ name: mixName, mix: mix, date: new Date().toLocaleDateString() });
+                saveToFirebase();
+                showToast('Mix saved to cloud!');
+            }
+        };
+
+        window.loadSavedMix = function() {
+            if (shopData.savedMixes.length === 0) {
+                alert('No saved mixes found');
+                return;
+            }
+            const mixNames = shopData.savedMixes.map((m, i) => `${i+1}. ${m.name} (${m.date})`).join('\n');
+            const index = prompt(`Select mix number:\n${mixNames}`) - 1;
+            if (index >= 0 && index < shopData.savedMixes.length) {
+                const mix = shopData.savedMixes[index].mix;
+                for (let code in mix) {
+                    document.getElementById(`qty-${code}`).value = mix[code];
+                }
+                calculateTotal();
+                showToast('Mix loaded successfully!');
+            }
+        };
+
+        function updateSequenceInMemory() {
+            shopData.masterSequence = document.getElementById("masterData").value;
+            saveToFirebase();
+        }
+
+        function sortBySequence() {
+            let mData = shopData.masterSequence || document.getElementById("masterData").value;
+            if(!mData) return alert("Please enter your Master Sequence first!");
+            
+            let masterRows = mData.split("\n").map(r=>r.trim()).filter(r=>r!="");
+            let inputRows = document.getElementById("inputData").value.split("\n").map(r=>r.trim()).filter(r=>r!="");
+            
+            let orderMap = {};
+            masterRows.forEach((row,i) => { orderMap[row.split(/\t|,/)[0].trim()] = i; });
+            
+            let data = inputRows.map(row => { 
+                let item = row.split(/\t|,/)[0].trim(); 
+                return { row: row, order: orderMap[item] !== undefined ? orderMap[item] : 999999 }; 
+            });
+            
+            data.sort((a,b)=>a.order-b.order);
+            document.getElementById("outputData").value = data.map(d=>d.row).join("\n");
+            showToast('List sorted successfully!');
+        }
+
+        window.addPainter = function() {
+            const painter = {
+                location: document.getElementById('painterLoc').value.toUpperCase() || 'UNKNOWN',
+                name: document.getElementById('painterName').value,
+                mobile: document.getElementById('painterMobile').value,
+                specialization: document.getElementById('painterSpecialization').value || 'General',
+                date: new Date().toLocaleDateString()
+            };
+            
+            if (!painter.name || !painter.mobile) return alert('Name and mobile are required');
+            if (shopData.painters.some(p => p.mobile === painter.mobile)) return alert('Mobile number already exists!');
+            
+            shopData.painters.push(painter);
+            shopData.painters.sort((a, b) => a.name.localeCompare(b.name));
+            saveToFirebase();
+            renderPainters();
+            document.getElementById('painterLoc').value = '';
+            document.getElementById('painterName').value = '';
+            document.getElementById('painterMobile').value = '';
+            document.getElementById('painterSpecialization').value = '';
+            updateDashboard();
+            showToast('Painter added and synced to cloud!');
+        };
+
+        window.addEngineer = function() {
+            const engineer = {
+                location: document.getElementById('engineerLoc').value.toUpperCase() || 'UNKNOWN',
+                name: document.getElementById('engineerName').value,
+                mobile: document.getElementById('engineerMobile').value,
+                specialization: document.getElementById('engineerSpecialization').value || 'Civil',
+                date: new Date().toLocaleDateString()
+            };
+            
+            if (!engineer.name || !engineer.mobile) return alert('Name and mobile are required');
+            if (shopData.engineers.some(e => e.mobile === engineer.mobile)) return alert('Mobile number already exists!');
+            
+            shopData.engineers.push(engineer);
+            shopData.engineers.sort((a, b) => a.name.localeCompare(b.name));
+            saveToFirebase();
+            renderEngineers();
+            document.getElementById('engineerLoc').value = '';
+            document.getElementById('engineerName').value = '';
+            document.getElementById('engineerMobile').value = '';
+            document.getElementById('engineerSpecialization').value = '';
+            updateDashboard();
+            showToast('Engineer added and synced to cloud!');
+        };
+
+        function renderPainters() {
+            const tbody = document.getElementById('paintersTableBody');
+            tbody.innerHTML = '';
+            shopData.painters.forEach((p, i) => {
+                tbody.innerHTML += `<tr>
+                    <td>${p.location}</td><td>${i + 1}</td><td><strong>${p.name}</strong></td>
+                    <td>${p.mobile}</td><td>${p.specialization}</td><td>${p.date}</td>
+                    <td><button class="delete-btn" onclick="deletePerson('painters', ${i})">✖</button></td>
+                </tr>`;
+            });
+        }
+
+        function renderEngineers() {
+            const tbody = document.getElementById('engineersTableBody');
+            tbody.innerHTML = '';
+            shopData.engineers.forEach((e, i) => {
+                tbody.innerHTML += `<tr>
+                    <td>${e.location}</td><td>${i + 1}</td><td><strong>${e.name}</strong></td>
+                    <td>${e.mobile}</td><td>${e.specialization}</td><td>${e.date}</td>
+                    <td><button class="delete-btn" onclick="deletePerson('engineers', ${i})">✖</button></td>
+                </tr>`;
+            });
+        }
+
+        window.deletePerson = function(type, index) {
+            if (confirm(`Delete this entry?`)) {
+                shopData[type].splice(index, 1);
+                saveToFirebase();
+                type === 'painters' ? renderPainters() : renderEngineers();
+                updateDashboard();
+                showToast('Entry deleted and synced');
+            }
+        };
+
+        window.bulkImport = function(type) {
+            const textarea = document.getElementById(`bulk${type.charAt(0).toUpperCase() + type.slice(1)}`);
+            const raw = textarea.value.trim();
+            if (!raw) return alert('Paste some data first');
+            
+            const rows = raw.split('\n');
+            let added = 0;
+            
+            rows.forEach(row => {
+                const cols = row.split(/\t|,/).map(c => c.trim());
+                if (cols.length >= 2) {
+                    const item = {
+                        location: cols.length >= 3 ? cols[0].toUpperCase() : 'UNKNOWN',
+                        name: cols.length >= 3 ? cols[1] : cols[0],
+                        mobile: cols.length >= 3 ? cols[2] : cols[1],
+                        specialization: 'General',
+                        date: new Date().toLocaleDateString()
+                    };
+                    if (!shopData[type].some(p => p.mobile === item.mobile)) {
+                        shopData[type].push(item);
+                        added++;
+                    }
+                }
+            });
+            
+            shopData[type].sort((a, b) => a.name.localeCompare(b.name));
+            saveToFirebase();
+            type === 'painters' ? renderPainters() : renderEngineers();
+            textarea.value = '';
+            updateDashboard();
+            showToast(`Added ${added} successfully and synced!`);
+        };
+
+        window.filterPainters = function() {
+            const search = document.getElementById('painterSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#paintersTableBody tr');
+            rows.forEach(row => { row.style.display = row.textContent.toLowerCase().includes(search) ? '' : 'none'; });
+        };
+
+        window.filterEngineers = function() {
+            const search = document.getElementById('engineerSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#engineersTableBody tr');
+            rows.forEach(row => { row.style.display = row.textContent.toLowerCase().includes(search) ? '' : 'none'; });
+        };
+
+        function updateDashboard() {
+            document.getElementById('totalPainters').textContent = shopData.painters.length;
+            document.getElementById('totalEngineers').textContent = shopData.engineers.length;
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 3000);
+        }
+
+        // Download backup
+        window.downloadBackup = function() {
+            const dataStr = JSON.stringify(shopData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Arihant_ShopData_Backup_${new Date().toISOString().slice(0,10)}.json`;
+            link.click();
+            showToast('Backup downloaded!');
+        };
+
+        // Import backup
+        window.importBackup = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const loaded = JSON.parse(e.target.result);
+                    shopData.painters = loaded.painters || [];
+                    shopData.engineers = loaded.engineers || [];
+                    shopData.masterSequence = loaded.masterSequence || "";
+                    shopData.savedMixes = loaded.savedMixes || [];
+                    
+                    saveToFirebase();
+                    document.getElementById('masterData').value = shopData.masterSequence;
+                    renderPainters();
+                    renderEngineers();
+                    updateDashboard();
+                    showToast('✅ Backup imported and synced to cloud!');
+                } catch (err) { alert('Invalid backup file'); }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        };
+
+        window.onload = function() {
+            initCalculator();
+            renderPainters();
+            renderEngineers();
+            updateDashboard();
+        };
+    </script>
+</body>
+</html>
